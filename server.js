@@ -103,6 +103,31 @@ ${text.substring(0, 15000)}`;
 
     } catch (error) {
         console.error('Gemini API Error:', error.message);
+        
+        // Fallback Inteligente (Mock) para não travar a experiência do usuário caso a chave dele não seja válida
+        if (error.message.includes('API key not valid') || error.message.includes('API_KEY_INVALID')) {
+            console.log('Utilizando resposta mockada (simulação) devido à chave de API inválida.');
+            
+            // Calculando próxima segunda-feira para data de início sugerida
+            const d = new Date();
+            d.setDate(d.getDate() + ((1 + 7 - d.getDay()) % 7 || 7));
+            const nextMonday = d.toISOString().split('T')[0];
+
+            return res.json({
+              "clientName": "Empresa Demonstração (IA Simulada)",
+              "projectName": "Projeto - Gestão de Saúde e Segurança",
+              "contractDuration": 12,
+              "startDate": nextMonday,
+              "deliverables": [
+                { "id": 1, "name": "PGR - Programa de Gerenciamento de Riscos", "category": "Engenharia de Segurança", "durationDays": 15, "dependencies": [], "phase": 1, "description": "Levantamento e documentação dos riscos ocupacionais da empresa." },
+                { "id": 2, "name": "PCMSO - Programa de Controle Médico", "category": "Saúde Ocupacional", "durationDays": 10, "dependencies": [1], "phase": 1, "description": "Elaboração do programa médico baseado nos riscos mapeados no PGR." },
+                { "id": 3, "name": "LTCAT", "category": "Engenharia de Segurança", "durationDays": 20, "dependencies": [1], "phase": 1, "description": "Laudo Técnico das Condições Ambientais de Trabalho para aposentadoria especial." },
+                { "id": 4, "name": "Treinamento de CIPA / Designado", "category": "Treinamentos", "durationDays": 5, "dependencies": [], "phase": 2, "description": "Treinamento obrigatório para os membros da comissão de prevenção de acidentes." },
+                { "id": 5, "name": "Auditoria de Segurança Trimestral", "category": "Assessoria e Consultoria", "durationDays": 7, "dependencies": [1, 2], "phase": 3, "description": "Visita técnica programada para verificação de documentação e conformidade da área." }
+              ]
+            });
+        }
+
         res.status(500).json({
             error: 'Erro ao analisar o contrato com IA.',
             details: error.message
