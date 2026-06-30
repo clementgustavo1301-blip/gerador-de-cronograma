@@ -19,18 +19,16 @@ const ExportManager = {
             const options = {
                 margin: 0,
                 filename: filename,
-                image: { type: 'jpeg', quality: 0.98 },
+                image: { type: 'jpeg', quality: 1.0 },
                 html2canvas: {
-                    scale: 2,
+                    scale: 3,
                     useCORS: true,
                     allowTaint: true,
-                    backgroundColor: '#FFFFFF',
-                    width: 1200,
-                    windowWidth: 1200
+                    backgroundColor: '#FFFFFF'
                 },
                 jsPDF: {
-                    unit: 'mm',
-                    format: [297, 167.0625], // exactly 16:9 aspect ratio (297 width)
+                    unit: 'in',
+                    format: [16, 9], // 16:9 aspect ratio in inches
                     orientation: 'landscape'
                 },
                 pagebreak: {
@@ -44,20 +42,14 @@ const ExportManager = {
             // Store original styles
             const originalStyles = [];
             
-            // Force fixed dimensions for high quality capture
+            // Just remove borders for capture, keep natural dimensions
             slides.forEach((slideEl, index) => {
                 originalStyles.push({
-                    width: slideEl.style.width,
-                    height: slideEl.style.height,
-                    aspectRatio: slideEl.style.aspectRatio,
                     boxShadow: slideEl.style.boxShadow,
                     border: slideEl.style.border,
                     borderRadius: slideEl.style.borderRadius
                 });
                 
-                slideEl.style.width = '1200px';
-                slideEl.style.height = '675px';
-                slideEl.style.aspectRatio = '16/9';
                 slideEl.style.boxShadow = 'none';
                 slideEl.style.border = 'none';
                 slideEl.style.borderRadius = '0';
@@ -68,9 +60,6 @@ const ExportManager = {
             // Restore styles
             slides.forEach((slideEl, index) => {
                 const orig = originalStyles[index];
-                slideEl.style.width = orig.width;
-                slideEl.style.height = orig.height;
-                slideEl.style.aspectRatio = orig.aspectRatio;
                 slideEl.style.boxShadow = orig.boxShadow;
                 slideEl.style.border = orig.border;
                 slideEl.style.borderRadius = orig.borderRadius;
@@ -141,29 +130,26 @@ const ExportManager = {
             for (let i = 0; i < slides.length; i++) {
                 const slideEl = slides[i];
                 
-                // Ensure proper dimension for high quality capture
-                const originalWidth = slideEl.style.width;
-                const originalHeight = slideEl.style.height;
-                const originalAspectRatio = slideEl.style.aspectRatio;
+                const originalBoxShadow = slideEl.style.boxShadow;
+                const originalBorder = slideEl.style.border;
+                const originalBorderRadius = slideEl.style.borderRadius;
                 
-                slideEl.style.width = '1920px';
-                slideEl.style.height = '1080px';
-                slideEl.style.aspectRatio = '16/9';
+                slideEl.style.boxShadow = 'none';
+                slideEl.style.border = 'none';
+                slideEl.style.borderRadius = '0';
                 
-                // Capture the slide to canvas
+                // Capture the slide to canvas exactly as it is naturally
                 const canvas = await html2canvas(slideEl, {
-                    scale: 2,
+                    scale: 3,
                     useCORS: true,
                     allowTaint: true,
-                    backgroundColor: '#FFFFFF',
-                    width: 1920,
-                    height: 1080
+                    backgroundColor: '#FFFFFF'
                 });
 
                 // Restore styles
-                slideEl.style.width = originalWidth;
-                slideEl.style.height = originalHeight;
-                slideEl.style.aspectRatio = originalAspectRatio;
+                slideEl.style.boxShadow = originalBoxShadow;
+                slideEl.style.border = originalBorder;
+                slideEl.style.borderRadius = originalBorderRadius;
 
                 const dataUrl = canvas.toDataURL('image/png');
 
