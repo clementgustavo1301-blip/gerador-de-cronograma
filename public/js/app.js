@@ -64,6 +64,7 @@ const App = {
             contractDuration: document.getElementById('contractDuration'),
             startDate: document.getElementById('startDate'),
             templateGrid: document.getElementById('templateGrid'),
+            selectAllDeliverables: document.getElementById('selectAllDeliverables'),
             btnGenerate: document.getElementById('btnGenerate'),
 
             // Gantt
@@ -127,6 +128,13 @@ const App = {
 
         // Generate button (manual mode)
         this.els.btnGenerate.addEventListener('click', () => this.generateFromManual());
+
+        // Select All Deliverables
+        if(this.els.selectAllDeliverables) {
+            this.els.selectAllDeliverables.addEventListener('change', (e) => {
+                this.toggleAllTemplates(e.target.checked);
+            });
+        }
 
         // Download buttons
         this.els.btnDownload.addEventListener('click', () => this.downloadPDF());
@@ -333,6 +341,26 @@ const App = {
         const item = document.querySelector(`.template-item[data-id="${id}"]`);
         if (item) {
             item.classList.toggle('selected');
+        }
+        
+        // Update Select All checkbox state
+        if (this.els.selectAllDeliverables) {
+            const total = AIAnalyzer.getTemplates().length;
+            this.els.selectAllDeliverables.checked = this.state.selectedTemplates.size === total && total > 0;
+        }
+    },
+
+    /**
+     * Toggle all templates (Select All)
+     */
+    toggleAllTemplates(checked) {
+        const templates = AIAnalyzer.getTemplates();
+        if (checked) {
+            templates.forEach(t => this.state.selectedTemplates.add(t.id.toString()));
+            document.querySelectorAll('.template-item').forEach(el => el.classList.add('selected'));
+        } else {
+            this.state.selectedTemplates.clear();
+            document.querySelectorAll('.template-item').forEach(el => el.classList.remove('selected'));
         }
     },
 

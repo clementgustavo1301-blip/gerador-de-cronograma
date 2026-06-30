@@ -171,7 +171,13 @@
 
                 <!-- Deliverable Templates -->
                 <div class="template-section">
-                    <h3>Selecione os entregáveis do escopo:</h3>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="margin: 0;">Selecione os entregáveis do escopo:</h3>
+                        <label style="cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-weight: 500; user-select: none;">
+                            <input type="checkbox" id="selectAllDeliverables">
+                            Selecionar Todos
+                        </label>
+                    </div>
                     <div class="template-grid" id="templateGrid">
                         <!-- Templates will be injected by JS -->
                     </div>
